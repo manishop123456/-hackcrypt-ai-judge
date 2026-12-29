@@ -259,6 +259,9 @@ def test_copy_is_exact_repeatable_and_reversible(isolated, tmp_path, monkeypatch
     copies.mkdir()
     source = copydb.read_sqlite(copydb.snapshot(path, copies))
     assert all(rows for _, rows in source.values())
+    with core.LOCK, core.connect() as c:
+        # Someone pressed Sync on the empty hosted portal. That must not block the copy.
+        c.execute("INSERT INTO sync_history(at,source,status,detail) VALUES('t','sync','error','x')")
     with pg.open_raw() as raw:
         # A failure halfway changes nothing.
         real = copydb.compare
@@ -494,6 +497,10 @@ def test_website_without_worker_and_shared_state(site):
     r = admin.post("/team/1/drive")
     assert r.status_code == 503 and "worker is offline" in r.json()["detail"]
     assert admin.post("/team/1/upload-link/deck").status_code == 503
+    from conftest import STORAGE
+
+    r = admin.post("/team/1/ppt", files={"file": ("a.pptx", b"x")})
+    assert r.status_code == 503 and not STORAGE.files
     # Human work continues without the worker.
     team = other.get("/team/1").json()["team"]
     body = dict(version=team["version"], revision=team["revision"])

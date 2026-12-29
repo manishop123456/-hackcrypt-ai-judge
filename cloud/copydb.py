@@ -157,7 +157,9 @@ def untouched(raw, target):
     last = meta(raw, "copied")
     if last:
         return json.loads(last) == digests(target)
-    return not any(target[t][1] for t in TABLES if t not in ("settings", "users", "audit"))
+    # Signing in, or a sync attempt that brought no submissions, is not work to protect.
+    logs = ("settings", "users", "audit", "sync_history")
+    return not any(target[t][1] for t in TABLES if t not in logs)
 
 
 def compare(source, target):

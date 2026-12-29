@@ -58,6 +58,8 @@ In Vercel open **Settings > Environment Variables**, choose **Import .env**, sel
 vercel deploy --prod
 ```
 
+Always deploy with this command from the project folder. Do not connect the GitHub repository to Vercel: the evaluation prompts and calibration answers in `private/` are not in the repository, and the site refuses to start without them.
+
 | Setting | Purpose |
 |---|---|
 | `JUDGE_BACKEND` | `postgres`. Without it Vercel refuses to start |
@@ -99,11 +101,19 @@ Do this only after the organisers approve storing participant data in Supabase's
 
 Leave the window open. Only one worker can run. After a crash or lost connection, start it again and it resumes unfinished jobs.
 
-Open `cloud/cron.sql`, paste it into the Supabase SQL editor, replace the two `<...>` values and run it. **System control** should show a scheduled sync within ten minutes.
+Open `cloud/cron.sql`, paste it into the Supabase SQL editor, replace the two `<...>` values and run it. This can be done early, because the schedule is created switched off. After the records have moved:
+
+1. In **System control**, turn on automatic sync.
+2. In the Supabase SQL editor run:
+   ```sql
+   SELECT cron.alter_job((SELECT jobid FROM cron.job WHERE jobname = 'hackcrypt-sync'), active := true);
+   ```
+
+**System control** should show a scheduled sync within ten minutes.
 
 ## Going back to the local portal
 
-1. Stop the schedule: `SELECT cron.unschedule('hackcrypt-sync');`
+1. Stop the schedule with the **Pause** command at the end of `cloud/cron.sql`.
 2. `& $py -m cloud.copydb --export data\hosted-export.sqlite3`
 3. Stop the worker. Keep the old `data\judge.sqlite3` under another name, put the export in its place, and start the local portal.
 

@@ -63,6 +63,10 @@ def upload(name, actor, i, data, version):
 
     if len(data) > MAX:
         raise HTTPException(413, "File exceeds 25 MiB")
+    # Checked before storing, or a refused upload would leave its file behind.
+    with connect() as c:
+        if not worker(c)["online"]:
+            raise HTTPException(503, OFFLINE)
     key = storage.incoming(i, name)
     storage.put(storage.DECKS, key, data)
     return call(name, actor, i=i, key=key, version=version)
