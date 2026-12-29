@@ -1,0 +1,18 @@
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+python-multipart>=0.0.18
+openpyxl>=3.1,<4
+python-pptx>=1.0,<2
+requests>=2.32,<3
+python-dotenv>=1,<2
+google-auth>=2.35,<3
+
+PyMuPDF>=1.26,<2
+defusedxml>=0.7.1,<1
+oletools>=0.60.2,<1
+pydantic>=2.10,<3
+tzdata>=2025.1
+# HTTPS certificate for share.py
+cryptography>=43
+# Hosted database only (JUDGE_BACKEND=postgres)
+psycopg[binary]>=3.2,<4

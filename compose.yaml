@@ -1,0 +1,23 @@
+services:
+  judge:
+    build: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 150s
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/var/lib/hackcrypt
+      - ./private:/srv/judge/private:ro
+      - ./.env:/srv/judge/.env:ro
+    environment:
+      JUDGE_DATA_DIR: /var/lib/hackcrypt
+      ALLOW_GEMINI: "0"
+      SOFFICE_PATH: /usr/bin/soffice
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 3g
